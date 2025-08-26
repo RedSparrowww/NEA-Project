@@ -1,0 +1,31 @@
+//Click detector
+using UnityEngine;
+
+public class CarClickHandler : MonoBehaviour
+{
+    public bool frontClicked = false;
+    public bool backClicked = false;
+
+    void Update()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            Ray castRay = Camera.main.ScreenPointToRay(Input.mousePosition);
+            RaycastHit contactPoint;
+
+            if (Physics.Raycast(castRay, out contactPoint))
+            {
+                string clickedTag = contactPoint.collider.tag;
+
+                if (clickedTag == "front")
+                {
+                    frontClicked = true;
+                }
+                else if (clickedTag == "back")
+                {
+                    backClicked = true;
+                }
+            }
+        }
+    }
+}

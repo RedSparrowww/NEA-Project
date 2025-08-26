@@ -1,0 +1,13 @@
+//Destroyer
+using UnityEngine;
+
+public class TimedObjectDestroyer : MonoBehaviour
+{
+    [Header("Destruction Settings")]
+    public float lifetime = 2f;
+
+    void Awake()
+    {
+        Destroy(gameObject, lifetime);
+    }
+}

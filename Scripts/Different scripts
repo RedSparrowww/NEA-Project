@@ -1,0 +1,143 @@
+//Follower1
+using UnityEngine;
+using PathCreation;
+
+public class VehicleMovement : MonoBehaviour
+{
+    [Header("Path Settings")]
+    public PathCreator forwardPath;
+    public PathCreator reversePath;
+    public Transform[] forwardWaypoints;
+    public Transform[] reverseWaypoints;
+
+    [Header("Movement")]
+    public float movementSpeed = 0.1f;
+    private float distanceTravelled;
+    private float movementTimer = 0f;
+
+    [Header("Click Control")]
+    private bool moveForward;
+    private bool moveBackward;
+
+    [Header("Rotation")]
+    private int currentTarget = 0;
+    private bool hasTurned = false;
+    public float turnRotationSpeed = 30f;
+
+    [Header("Start + FX")]
+    private Vector3 startingPosition;
+    public GameObject winEffect;
+    public Transform effectLocation;
+
+    void Start()
+    {
+        startingPosition = transform.position;
+    }
+
+    void Update()
+    {
+        HandleInput();
+
+        if (moveForward)
+        {
+            movementTimer += Time.deltaTime;
+            SoundManager.PlaySound("drive");
+
+            distanceTravelled += movementSpeed + Time.deltaTime;
+            transform.position = forwardPath.path.GetPointAtDistance(distanceTravelled);
+
+            if (!hasTurned && Vector3.Distance(transform.position, forwardWaypoints[currentTarget].position) < 0.5f)
+            {
+                transform.Rotate(0, 90f, 0);
+                hasTurned = true;
+            }
+
+            if (Vector3.Distance(transform.position, forwardWaypoints[currentTarget].position) < 0.5f)
+            {
+                currentTarget++;
+                hasTurned = false;
+            }
+        }
+
+        if (moveBackward)
+        {
+            movementTimer += Time.deltaTime;
+            SoundManager.PlaySound("drive");
+
+            distanceTravelled += movementSpeed + Time.deltaTime;
+            transform.position = reversePath.path.GetPointAtDistance(distanceTravelled);
+
+            if (currentTarget == 0 && !hasTurned &&
+                Vector3.Distance(transform.position, reverseWaypoints[currentTarget].position) < 0.5f)
+            {
+                transform.Rotate(0, -90f, 0);
+                hasTurned = true;
+            }
+
+            if (currentTarget > 0 && !hasTurned &&
+                Vector3.Distance(transform.position, reverseWaypoints[currentTarget].position) < 0.5f)
+            {
+                transform.Rotate(0, 90f, 0);
+                hasTurned = true;
+            }
+
+            if (Vector3.Distance(transform.position, reverseWaypoints[currentTarget].position) < 0.5f)
+            {
+                currentTarget++;
+                hasTurned = false;
+            }
+        }
+    }
+
+    void HandleInput()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            Ray screenRay = Camera.main.ScreenPointToRay(Input.mousePosition);
+            RaycastHit hit;
+
+            if (Physics.Raycast(screenRay, out hit))
+            {
+                if (hit.collider.CompareTag("front"))
+                {
+                    moveForward = true;
+                }
+                else if (hit.collider.CompareTag("back"))
+                {
+                    moveBackward = true;
+                }
+            }
+        }
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("finish"))
+        {
+            SoundManager.StopSound("drive");
+            Instantiate(winEffect, effectLocation.position, Quaternion.identity);
+            Destroy(gameObject);
+        }
+
+        if (collision.gameObject.CompareTag("car") || collision.gameObject.CompareTag("wall"))
+        {
+            SoundManager.PlaySound("horn");
+
+            if (movementTimer < 0.5f)
+            {
+                moveForward = false;
+                moveBackward = false;
+                distanceTravelled = 0;
+                transform.position = startingPosition;
+
+                Rigidbody hitRb = collision.gameObject.GetComponent<Rigidbody>();
+                if (hitRb != null)
+                {
+                    hitRb.constraints = RigidbodyConstraints.FreezeAll;
+                }
+
+                movementTimer = 0f;
+            }
+        }
+    }
+}

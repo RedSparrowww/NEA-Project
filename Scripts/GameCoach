@@ -1,0 +1,46 @@
+//Game Manager
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class GameFlowController : MonoBehaviour
+{
+    public static GameFlowController Instance { get; private set; }
+
+    public string upcomingScene;
+    public GameObject confettiEffect;
+    public Transform confettiPoint;
+    private bool effectSpawned = false;
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(this.gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(this.gameObject);
+    }
+
+    void Update()
+    {
+        var activeCars = GameObject.FindGameObjectsWithTag("car");
+        if (activeCars.Length == 0)
+        {
+            StartCoroutine(HandleLevelComplete());
+        }
+    }
+
+    System.Collections.IEnumerator HandleLevelComplete()
+    {
+        if (!effectSpawned)
+        {
+            Instantiate(confettiEffect, confettiPoint.position, Quaternion.identity);
+            effectSpawned = true;
+        }
+
+        yield return new WaitForSeconds(3f);
+        SceneManager.LoadScene(upcomingScene);
+    }
+}

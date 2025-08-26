@@ -1,0 +1,46 @@
+//Sound Manager
+using UnityEngine;
+
+public class SoundManager : MonoBehaviour
+{
+    public static AudioClip clipCrash, clipHorn, clipDrive;
+    public static AudioSource globalAudioSource;
+
+    void Start()
+    {
+        clipCrash = Resources.Load<AudioClip>("car_hit");
+        clipHorn = Resources.Load<AudioClip>("car_horn");
+        clipDrive = Resources.Load<AudioClip>("car_drive");
+
+        globalAudioSource = GetComponent<AudioSource>();
+    }
+
+    public static void PlaySound(string identifier)
+    {
+        switch (identifier)
+        {
+            case "crash":
+                globalAudioSource.PlayOneShot(clipCrash);
+                break;
+
+            case "horn":
+                globalAudioSource.volume = 0.2f;
+                globalAudioSource.PlayOneShot(clipHorn);
+                break;
+
+            case "drive":
+                globalAudioSource.volume = 0.35f;
+                globalAudioSource.PlayOneShot(clipDrive);
+                break;
+        }
+    }
+
+    public static void StopSound(string identifier)
+    {
+        if (identifier == "drive")
+        {
+            globalAudioSource.loop = false;
+            globalAudioSource.Stop();
+        }
+    }
+}
